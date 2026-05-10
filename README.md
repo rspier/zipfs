@@ -2,12 +2,25 @@
 
 ZipFS is a high-performance, read-only FUSE filesystem written in Go that allows you to mount ZIP archives as local directories. It is designed with compatibility and efficiency in mind, specifically supporting 32-bit platforms and legacy environments.
 
+## Background
+
+ZipFS is a partial replacement for archivemount. We were using archivemount on a
+resource constrained system. It was using too much CPU, and would lock up when
+the system was under heavy memory pressure. We needed a more lightweight,
+efficient, and reliable solution.
+
+Thus was born zipfs.
+
+It does one thing, and has no bells and whistles. In our deployment, it has a
+constant memory usage and sips CPU.
+
 ## Features
 
 - **Read-Only Access**: Securely browse and read files inside ZIP archives.
 - **High Performance**: Caches the entire ZIP directory structure at startup for near-instantaneous `ls` and `find` operations.
 - **32-Bit Support**: Fully compatible with 386 architectures and legacy kernels (tested on 3.2+).
 - **Efficient Decompression**: Decompresses files on-the-fly during read operations without needing large amounts of memory.
+- **Background Mode**: Automatically daemonizes once the mount succeeds, ensuring the command returns only when the filesystem is ready.
 
 ## Prerequisites
 
@@ -20,12 +33,14 @@ ZipFS is a high-performance, read-only FUSE filesystem written in Go that allows
 ### From Source
 
 1. Clone the repository:
+
    ```bash
    git clone https://github.com/user/zipfuse.git
    cd zipfuse
    ```
 
 2. Build the binary:
+
    ```bash
    make build
    ```
@@ -46,6 +61,7 @@ To mount a ZIP file:
 ### Options
 
 - `-debug`: Enable debug logging for FUSE operations.
+- `-fg`: Stay in the foreground. By default, `zipfs` will daemonize once the mount is successful.
 
 ### Example
 
@@ -76,4 +92,4 @@ make clean
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
